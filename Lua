@@ -1,0 +1,192 @@
+local P, RS = game:GetService("Players"), game:GetService("RunService")
+local lp = P.LocalPlayer
+local pg = lp:WaitForChild("PlayerGui")
+pcall(function() pg.BH_MM2:Destroy() end)
+
+local C0, C1, C2, CB, CG, CW = Color3.fromRGB(7,13,24), Color3.fromRGB(12,22,40), Color3.fromRGB(18,32,58), Color3.fromRGB(0,185,255), Color3.fromRGB(145,238,255), Color3.fromRGB(245,250,255)
+local sg = Instance.new("ScreenGui") sg.Name = "BH_MM2" sg.ResetOnSpawn = false sg.DisplayOrder = 999 sg.Parent = pg
+local function r(o, n) pcall(function() Instance.new("UICorner", o).CornerRadius = UDim.new(0, n) end) end
+
+local bOpen = Instance.new("TextButton", sg)
+bOpen.Size = UDim2.new(0,50,0,50) bOpen.Position = UDim2.new(0,12,0.25,0) bOpen.BackgroundColor3 = C0
+bOpen.Text = "⚡B" bOpen.TextColor3 = CG bOpen.Font = Enum.Font.GothamBlack bOpen.TextSize = 20 bOpen.Visible = false r(bOpen, 10)
+
+local m = Instance.new("Frame", sg)
+m.Size = UDim2.new(0,390,0,225) m.Position = UDim2.new(0.5,-195,0.5,-112) m.BackgroundColor3 = C0
+m.BorderSizePixel = 0 m.Active = true m.Draggable = true r(m, 9)
+
+local side = Instance.new("Frame", m)
+side.Size = UDim2.new(0,115,1,-10) side.Position = UDim2.new(0,5,0,5) side.BackgroundColor3 = C1 side.BorderSizePixel = 0 r(side, 7)
+
+local title = Instance.new("TextLabel", side)
+title.Size = UDim2.new(1,0,0,26) title.BackgroundTransparency = 1 title.Text = "⚡ BLACK HUB ⚡"
+title.TextColor3 = CG title.Font = Enum.Font.GothamBlack title.TextSize = 11
+
+local xB = Instance.new("TextButton", m)
+xB.Size = UDim2.new(0,22,0,22) xB.Position = UDim2.new(1,-27,0,5) xB.BackgroundColor3 = CB xB.Text = "X"
+xB.TextColor3 = C0 xB.Font = Enum.Font.GothamBlack xB.TextSize = 11 r(xB, 5)
+xB.MouseButton1Click:Connect(function() m.Visible = false bOpen.Visible = true end)
+bOpen.MouseButton1Click:Connect(function() m.Visible = true bOpen.Visible = false end)
+
+local t1 = Instance.new("TextButton", side)
+t1.Size = UDim2.new(1,-10,0,30) t1.Position = UDim2.new(0,5,0,32) t1.BackgroundColor3 = CB
+t1.Text = "⚡ เมนูช่วยเล่น" t1.TextColor3 = C0 t1.Font = Enum.Font.GothamBold t1.TextSize = 10 r(t1, 6)
+
+local t2 = Instance.new("TextButton", side)
+t2.Size = UDim2.new(1,-10,0,30) t2.Position = UDim2.new(0,5,0,68) t2.BackgroundColor3 = C2
+t2.Text = "⚡ ออโต้ฟาร์ม" t2.TextColor3 = CW t2.Font = Enum.Font.GothamBold t2.TextSize = 10 r(t2, 6)
+
+local p1 = Instance.new("Frame", m) p1.Size = UDim2.new(1,-130,1,-34) p1.Position = UDim2.new(0,125,0,30) p1.BackgroundTransparency = 1
+local p2 = Instance.new("Frame", m) p2.Size = UDim2.new(1,-130,1,-34) p2.Position = UDim2.new(0,125,0,30) p2.BackgroundTransparency = 1 p2.Visible = false
+
+local function setTab(n)
+	p1.Visible, p2.Visible = (n == 1), (n == 2)
+	t1.BackgroundColor3, t1.TextColor3 = (n == 1) and CB or C2, (n == 1) and C0 or CW
+	t2.BackgroundColor3, t2.TextColor3 = (n == 2) and CB or C2, (n == 2) and C0 or CW
+end
+t1.MouseButton1Click:Connect(function() setTab(1) end)
+t2.MouseButton1Click:Connect(function() setTab(2) end)
+
+local function hasTool(plr, kws)
+	if not plr then return nil end
+	for _, s in ipairs({plr.Character, plr:FindFirstChild("Backpack")}) do
+		if s then for _, i in ipairs(s:GetChildren()) do
+			if i:IsA("Tool") then
+				local nm = string.lower(i.Name)
+				for _, k in ipairs(kws) do if string.find(nm, k, 1, true) then return i end end
+			end
+		end end
+	end
+end
+
+local spOn, spVal, espOn, lockOn = false, 24, false, false
+local coinOn, hideOn, killOn, shootOn = false, false, false, false
+local floorPart
+
+local function mkTog(parent, txt, y, cb)
+	local b = Instance.new("TextButton", parent)
+	b.Size = UDim2.new(1,0,0,38) b.Position = UDim2.new(0,0,0,y) b.BackgroundColor3 = C2
+	b.Text = txt .. ": OFF" b.TextColor3 = CW b.Font = Enum.Font.GothamBold b.TextSize = 10 r(b, 6)
+	local on = false
+	b.MouseButton1Click:Connect(function()
+		on = not on
+		b.BackgroundColor3 = on and CB or C2
+		b.TextColor3 = on and C0 or CW
+		b.Text = txt .. (on and ": ON" or ": OFF")
+		cb(on)
+	end)
+	return b
+end
+
+-- แถบ 1: เมนูช่วยเล่น
+local spBox = Instance.new("TextBox", p1)
+spBox.Size = UDim2.new(0,48,0,38) spBox.Position = UDim2.new(1,-48,0,2) spBox.BackgroundColor3 = C1
+spBox.Text = "24" spBox.TextColor3 = CG spBox.Font = Enum.Font.GothamBlack spBox.TextSize = 11 r(spBox, 6)
+spBox.FocusLost:Connect(function() spVal = math.clamp(tonumber(spBox.Text) or 16, 1, 100) spBox.Text = tostring(spVal) end)
+
+local spBtn = mkTog(p1, "⚡ วิ่งเร็ว (1-100)", 2, function(on)
+	spOn = on
+	spVal = math.clamp(tonumber(spBox.Text) or 16, 1, 100)
+	pcall(function() local hm = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") if hm then hm.WalkSpeed = on and spVal or 16 end end)
+end)
+spBtn.Size = UDim2.new(1,-54,0,38)
+
+mkTog(p1, "⚡ ESP ผู้เล่น (แดง/ฟ้า/เขียว)", 46, function(on)
+	espOn = on
+	if not on then
+		for _, p in ipairs(P:GetPlayers()) do if p.Character and p.Character:FindFirstChild("BH_E") then p.Character.BH_E:Destroy() end end
+	end
+end)
+
+mkTog(p1, "⚡ ล็อกเป้าฆาตกร / ตอนได้ปืน", 90, function(on) lockOn = on end)
+
+local tpGun = Instance.new("TextButton", p1)
+tpGun.Size = UDim2.new(1,0,0,38) tpGun.Position = UDim2.new(0,0,0,134) tpGun.BackgroundColor3 = CB
+tpGun.Text = "⚡ วาปไปเก็บปืน ⚡" tpGun.TextColor3 = C0 tpGun.Font = Enum.Font.GothamBlack tpGun.TextSize = 11 r(tpGun, 6)
+tpGun.MouseButton1Click:Connect(function()
+	pcall(function()
+		local rt = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+		for _, o in ipairs(workspace:GetDescendants()) do
+			if o:IsA("BasePart") and (string.lower(o.Name) == "gundrop" or (o.Parent and string.lower(o.Parent.Name) == "gundrop")) then
+				if rt then rt.CFrame = o.CFrame + Vector3.new(0, 1.5, 0) end
+				break
+			end
+		end
+	end)
+end)
+
+-- แถบ 2: ออโต้ฟาร์ม
+mkTog(p2, "⚡ วาปเก็บเหรียญ", 2, function(on) coinOn = on end)
+mkTog(p2, "⚡ หลบอยู่ใต้ดิน (ผู้บริสุทธิ์)", 46, function(on) hideOn = on end)
+mkTog(p2, "⚡ ฆ่าทุกคนในเกม (ฆาตกร)", 90, function(on) killOn = on end)
+mkTog(p2, "⚡ วาปไปยิงฆาตกร (นายอำเภอ)", 134, function(on) shootOn = on end)
+
+local tEsp, tFarm, idx = 0, 0, 1
+RS.Heartbeat:Connect(function()
+	pcall(function()
+		local c = lp.Character
+		local hm, rt = c and c:FindFirstChildOfClass("Humanoid"), c and c:FindFirstChild("HumanoidRootPart")
+		if not rt or not hm or hm.Health <= 0 then return end
+		if spOn then hm.WalkSpeed = spVal end
+
+		local now = os.clock()
+		local murdRoot
+		for _, p in ipairs(P:GetPlayers()) do
+			if p ~= lp and p.Character then
+				local isM, isS = hasTool(p, {"knife","murder"}), hasTool(p, {"gun","revolver","sheriff"})
+				if isM then murdRoot = p.Character:FindFirstChild("HumanoidRootPart") end
+				if espOn and now - tEsp > 0.5 then
+					local h = p.Character:FindFirstChild("BH_E") or Instance.new("Highlight", p.Character)
+					h.Name = "BH_E" h.FillTransparency = 0.45
+					h.FillColor = isM and Color3.fromRGB(255,45,45) or (isS and Color3.fromRGB(35,155,255) or Color3.fromRGB(45,225,105))
+				end
+			end
+		end
+		if espOn and now - tEsp > 0.5 then tEsp = now end
+
+		if lockOn and murdRoot then
+			local cam = workspace.CurrentCamera
+			if cam then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, murdRoot.Position) end
+			rt.CFrame = CFrame.lookAt(rt.Position, Vector3.new(murdRoot.Position.X, rt.Position.Y, murdRoot.Position.Z))
+		end
+
+		if now - tFarm < 0.25 then return end
+		tFarm = now
+		local knife, gun = hasTool(lp, {"knife","murder"}), hasTool(lp, {"gun","revolver","sheriff"})
+
+		if killOn and knife then
+			if knife.Parent ~= c then hm:EquipTool(knife) end
+			local list = {}
+			for _, p in ipairs(P:GetPlayers()) do
+				if p ~= lp and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and (p.Character:FindFirstChildOfClass("Humanoid") or {Health=0}).Health > 0 then
+					table.insert(list, p.Character.HumanoidRootPart)
+				end
+			end
+			if #list > 0 then
+				idx = (idx % #list) + 1
+				rt.CFrame = CFrame.lookAt(list[idx].Position - list[idx].CFrame.LookVector * 2, list[idx].Position)
+				if knife.Activate then knife:Activate() end
+			end
+		elseif shootOn and gun and murdRoot then
+			if gun.Parent ~= c then hm:EquipTool(gun) end
+			rt.CFrame = CFrame.lookAt(murdRoot.Position - murdRoot.CFrame.LookVector * 8 + Vector3.new(0,1.5,0), murdRoot.Position)
+			local cam = workspace.CurrentCamera
+			if cam then cam.CFrame = CFrame.lookAt(cam.CFrame.Position, murdRoot.Position) end
+			if gun.Activate then gun:Activate() end
+		elseif hideOn and not knife and not gun then
+			local pos = Vector3.new(rt.Position.X, rt.Position.Y - 14, rt.Position.Z)
+			if not floorPart or not floorPart.Parent then
+				floorPart = Instance.new("Part", workspace) floorPart.Size = Vector3.new(16,1,16) floorPart.Anchored = true floorPart.Transparency = 0.7
+			end
+			floorPart.Position = pos - Vector3.new(0, 3.5, 0)
+			rt.CFrame = CFrame.new(pos)
+		elseif coinOn then
+			for _, o in ipairs(workspace:GetDescendants()) do
+				if o:IsA("BasePart") and string.find(string.lower(o.Name), "coin", 1, true) and o.Transparency < 0.95 then
+					rt.CFrame = CFrame.new(o.Position + Vector3.new(0, 1.2, 0))
+					break
+				end
+			end
+		end
+	end)
+end)
